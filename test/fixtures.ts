@@ -1,0 +1,47 @@
+/* Small builders for the views the front-end receives. */
+import type { SessionState, SessionView, WorkSummary } from '../server/types.ts';
+
+export const work = (over: Partial<WorkSummary> = {}): WorkSummary => ({
+  stage: null,
+  stageAt: 0,
+  reached: {},
+  tests: {},
+  reproduction: null,
+  jiraCreated: false,
+  jiraUpdates: 0,
+  jiraStatus: null,
+  jiraSummary: null,
+  committed: false,
+  pushed: false,
+  prs: [],
+  merged: false,
+  lastAt: 0,
+  ...over,
+});
+
+export const sessionView = (id: string, state: SessionState, over: Partial<SessionView> = {}): SessionView => ({
+  id,
+  agent: { id: 'claude', name: 'Claude Code', open: 'Abrir no Claude', newSession: true, send: true },
+  resume: null,
+  title: id,
+  projectId: '/repo',
+  projectName: 'repo',
+  cwd: '/repo',
+  branch: null,
+  model: null,
+  forkedFrom: null,
+  running: false,
+  state,
+  attention: null,
+  activity: null,
+  lastPrompt: null,
+  lastPromptAt: 0,
+  lastReply: null,
+  recap: null,
+  checklist: [],
+  work: work(),
+  taskIds: [],
+  currentTaskId: null,
+  lastActivityAt: 0,
+  ...over,
+});
