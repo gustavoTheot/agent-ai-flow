@@ -1,0 +1,180 @@
+@media (max-width: 720px) {
+  .bar {
+    position: static;
+    padding: 8px 12px;
+    gap: 8px 10px;
+  }
+  .views {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .project-filter {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .project-filter select {
+    width: 100%;
+  }
+  main {
+    padding: 16px 10px 40px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  .map {
+    padding: 12px 4px 8px;
+  }
+  .map > ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 14px;
+  }
+  .station:nth-child(4)::before {
+    display: none;
+  }
+  .dude {
+    width: 100%;
+    max-width: 110px;
+  }
+  .dude span {
+    overflow-wrap: break-word;
+    font-size: 11px;
+  }
+  .card {
+    padding: 12px 10px;
+  }
+  .card-head {
+    flex-wrap: wrap;
+  }
+  .timeline {
+    --dot: 26px;
+  }
+  .timeline.with-sprite {
+    --who-h: 54px;
+  }
+  .step-sprite .sprite {
+    width: 48px;
+    height: 52px;
+  }
+  .step-name {
+    font-size: 10.5px;
+  }
+  .step:not(.current) .step-fact {
+    display: none;
+  }
+  .step.current .step-fact {
+    overflow: visible;
+  }
+  .actions {
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+  .drawer {
+    border-radius: 0;
+  }
+  .drawer-head {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .drawer-head > .button:not(.close) {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .chapter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .chapter-who {
+    flex-direction: row;
+    justify-self: start;
+  }
+  .beat {
+    grid-template-columns: 30px 38px minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+/* A phone's first line holds the name and the two buttons; the filter goes under the views. */
+@media (max-width: 480px) {
+  .theme-toggle {
+    margin-left: auto;
+  }
+  .project-filter {
+    order: 2;
+    flex: 1 0 100%;
+  }
+}
+
+/* Only two things move by themselves: a character that is working and one that is calling you. Pixel art
+   moves in frames, one pixel at a time. */
+@media (prefers-reduced-motion: no-preference) {
+  .sprite.s-working .figure {
+    animation: nod 0.9s steps(1) infinite;
+  }
+  .sprite.s-working .hand {
+    animation: tap 0.36s steps(1) infinite;
+  }
+  .sprite.s-working .hand.right {
+    animation-delay: -0.18s;
+  }
+  .sprite.s-working .dot {
+    animation: lit 0.9s steps(1) infinite;
+  }
+  .sprite.s-working .dot.d2 {
+    animation-delay: -0.6s;
+  }
+  .sprite.s-working .dot.d3 {
+    animation-delay: -0.3s;
+  }
+  .sprite.s-needs_you .wave-a {
+    animation: frame-a 0.7s steps(1) infinite;
+  }
+  .sprite.s-needs_you .wave-b {
+    animation: frame-b 0.7s steps(1) infinite;
+  }
+  .sprite.s-needs_you .badge {
+    animation: hop 1.4s steps(1) infinite;
+  }
+  .card.fresh {
+    animation: arrive 0.6s ease-in-out 3;
+  }
+  @keyframes nod {
+    50% {
+      transform: translateY(1px);
+    }
+  }
+  @keyframes tap {
+    50% {
+      transform: translateY(-1px);
+    }
+  }
+  @keyframes lit {
+    33% {
+      opacity: 0.25;
+    }
+  }
+  @keyframes frame-a {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes frame-b {
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes hop {
+    50% {
+      transform: translateY(-1px);
+    }
+  }
+  @keyframes arrive {
+    50% {
+      background-color: var(--sun-soft);
+    }
+  }
+}
+
+.sprite {
+  filter: drop-shadow(0 0 1px var(--sprite-rim));
+}

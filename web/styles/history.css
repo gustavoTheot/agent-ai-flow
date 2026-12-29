@@ -1,0 +1,154 @@
+/* History: a vertical timeline. */
+.feed {
+  list-style: none;
+  max-width: 960px;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.chapter {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.chapter-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.chapter-who:hover {
+  background: var(--card);
+}
+.beats {
+  list-style: none;
+  margin: 0;
+  padding: 8px 14px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+}
+.beat {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px 44px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 5px 0;
+}
+.beat::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 13.5px;
+  width: 3px;
+  background: var(--line);
+}
+.beat:first-child::before {
+  top: 20px;
+}
+.beat:last-child::before {
+  bottom: calc(100% - 20px);
+}
+.beat-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--mist-soft);
+  color: var(--ink-2);
+}
+.beat:is(.t-commit, .t-push, .t-pr, .t-merge) .beat-dot {
+  background: var(--path);
+  color: var(--on-path);
+}
+.beat:is(.t-question, .t-plan) .beat-dot {
+  background: var(--sun);
+  color: #2b1f00;
+}
+.beat.t-prompt .beat-dot {
+  background: var(--sky);
+  color: var(--card);
+}
+.beat.passed .beat-dot {
+  background: var(--leaf);
+  color: var(--card);
+}
+.beat:is(.failed, .t-error) .beat-dot {
+  background: var(--coral);
+  color: var(--card);
+}
+.beat time {
+  padding-top: 6px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.beat .text {
+  padding-top: 5px;
+  overflow-wrap: anywhere;
+}
+.beat.t-prompt .text::before {
+  content: "Você: ";
+  font-weight: 800;
+}
+
+/* Plain list of events in the drawer */
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.log li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.log li:first-child {
+  border-top: 0;
+}
+.log time {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.log .text {
+  overflow-wrap: anywhere;
+}
+.log li.t-prompt .text::before {
+  content: "Você: ";
+  font-weight: 800;
+}
+.log li:is(.failed, .t-error) .text {
+  color: var(--coral);
+}
+.log li.passed .text {
+  color: var(--leaf);
+}
+
+/* Empty state */
+.empty {
+  max-width: 56ch;
+  margin: 48px 0;
+}
+.empty p {
+  color: var(--ink-2);
+}

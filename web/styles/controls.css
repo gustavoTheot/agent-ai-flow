@@ -1,0 +1,64 @@
+/* Controls */
+select,
+textarea,
+input[type="search"] {
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.button {
+  font: inherit;
+  font-weight: 700;
+  background: var(--path);
+  color: var(--on-path);
+  border: 2px solid var(--path);
+  border-radius: 12px;
+  padding: 7px 14px;
+  box-shadow: 0 3px 0 rgb(34 31 63 / 0.28);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.button:hover {
+  filter: brightness(1.08);
+}
+.button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgb(34 31 63 / 0.28);
+}
+.button.quiet {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: 0 3px 0 var(--line);
+}
+.button.quiet:hover {
+  border-color: var(--path);
+}
+.button.quiet:active {
+  box-shadow: 0 1px 0 var(--line);
+}
+.button.small {
+  padding: 3px 10px;
+  font-size: 13px;
+  white-space: normal;
+  text-align: left;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.linkish {
+  font: inherit;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.linkish:hover {
+  text-decoration: underline;
+}

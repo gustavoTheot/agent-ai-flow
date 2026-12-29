@@ -1,0 +1,159 @@
+/* What the character is saying, pointing up at its station. */
+.speech {
+  --tail: 8.333%;
+  position: relative;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--state-soft);
+}
+.speech::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: calc(var(--tail) - 7px);
+  width: 14px;
+  height: 14px;
+  background: var(--state-soft);
+  transform: rotate(45deg);
+}
+.speech.at-investigation {
+  --tail: 25%;
+}
+.speech.at-development {
+  --tail: 41.667%;
+}
+.speech.at-testing {
+  --tail: 58.333%;
+}
+.speech.at-delivery {
+  --tail: 75%;
+}
+.speech.at-done {
+  --tail: 91.667%;
+}
+.speech p {
+  position: relative;
+  margin: 0;
+}
+.speech p + p,
+.speech p + .options {
+  margin-top: 6px;
+}
+.speech b {
+  color: var(--state-text);
+}
+.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.asked {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: auto;
+}
+.signals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+.signals .key {
+  font-size: 14px;
+  font-weight: 800;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.chip {
+  display: inline-block;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--mist-soft);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 19px;
+  white-space: nowrap;
+}
+.chip.passed {
+  background: var(--leaf-soft);
+  color: var(--leaf);
+}
+.chip.failed {
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.chip.running {
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+.chip.stale {
+  border: 1px dashed var(--mist);
+  background: none;
+}
+
+.finished-head {
+  margin-top: 28px;
+  color: var(--ink-2);
+}
+.group {
+  margin-top: 28px;
+}
+.group > summary {
+  cursor: pointer;
+}
+.group > summary h2 {
+  display: inline;
+  color: var(--ink-2);
+}
+
+/* The characters. Sizes are whole multiples of the 24x26 art, so every pixel stays square. */
+.sprite {
+  display: block;
+  flex: none;
+  width: 48px;
+  height: 52px;
+  overflow: visible;
+}
+.sprite.head {
+  width: 32px;
+  height: 28px;
+}
+.sprite .shadow {
+  fill: #16123c;
+  opacity: 0.16;
+}
+.sprite .z {
+  fill: var(--ink-2);
+}
+.sprite .wave-b {
+  opacity: 0;
+}

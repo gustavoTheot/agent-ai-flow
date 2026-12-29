@@ -1,0 +1,128 @@
+/* Board */
+.board {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  margin-top: 18px;
+  padding: 2px 2px 14px;
+  align-items: start;
+}
+.column {
+  flex: 1 1 0;
+  min-width: 210px;
+}
+.column.vacant {
+  flex: 0 0 108px;
+  min-width: 108px;
+}
+.column h2 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 14px;
+}
+.column h2 b {
+  min-width: 21px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 12px;
+  line-height: 19px;
+  text-align: center;
+}
+.column.vacant h2 {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.column.col-done:not(.vacant) h2 {
+  border-color: var(--leaf);
+}
+.column ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.task {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--line);
+}
+.task:is(.needs_you, .working) {
+  border-color: var(--state);
+  box-shadow: 0 3px 0 var(--state);
+}
+.task:hover {
+  border-color: var(--path);
+}
+.task:has(.name:focus-visible) {
+  outline: 3px solid var(--path);
+  outline-offset: 2px;
+}
+.task p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.task-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.task-top .name {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.task-top time {
+  flex: none;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+/* One button covers the card; PR links sit above it. */
+.task .name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.task .name:hover {
+  text-decoration: none;
+}
+.task .title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.task .note {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.task .foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.task a {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Torre</title>
+  <rect width="32" height="32" rx="6" fill="#14243a"/>
+  <rect x="6" y="8" width="3" height="16" fill="#f5b51b"/>
+  <rect x="11" y="9" width="15" height="3" fill="#fcfdfe"/>
+  <rect x="11" y="15" width="11" height="3" fill="#fcfdfe"/>
+  <rect x="11" y="21" width="13" height="3" fill="#fcfdfe"/>
+</svg>

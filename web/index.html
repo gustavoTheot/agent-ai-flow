@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="torre-token" content="__TORRE_TOKEN__" />
+    <title>Torre</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/js/theme-boot.js"></script>
+    <link rel="stylesheet" href="/styles/tokens.css" />
+    <link rel="stylesheet" href="/styles/controls.css" />
+    <link rel="stylesheet" href="/styles/bar.css" />
+    <link rel="stylesheet" href="/styles/now.css" />
+    <link rel="stylesheet" href="/styles/timeline.css" />
+    <link rel="stylesheet" href="/styles/characters.css" />
+    <link rel="stylesheet" href="/styles/board.css" />
+    <link rel="stylesheet" href="/styles/history.css" />
+    <link rel="stylesheet" href="/styles/drawer.css" />
+    <link rel="stylesheet" href="/styles/picker.css" />
+    <link rel="stylesheet" href="/styles/adaptive.css" />
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <span class="brand">Torre</span>
+      <nav class="views" aria-label="Visões">
+        <a href="#agora" data-view="agora">Agora</a>
+        <a href="#tarefas" data-view="tarefas">Tarefas</a>
+        <a href="#historico" data-view="historico">Linha do tempo</a>
+      </nav>
+      <span class="connection" id="connection" role="status"></span>
+      <label class="project-filter">
+        <span class="visually-hidden">Projeto</span>
+        <select id="project"></select>
+      </label>
+      <button type="button" class="button quiet" id="notify" hidden>Avisar quando precisar de mim</button>
+      <button type="button" class="button quiet theme-toggle" id="theme"></button>
+      <button type="button" class="button" id="choose">Escolher sessões</button>
+    </header>
+    <main id="view" tabindex="-1"></main>
+    <dialog class="drawer" id="drawer" aria-label="Detalhe"></dialog>
+    <dialog class="picker" id="picker" aria-label="Escolher o que acompanhar"></dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

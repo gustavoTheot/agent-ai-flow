@@ -1,0 +1,297 @@
+/* Drawer */
+dialog {
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--line);
+  padding: 0;
+}
+dialog::backdrop {
+  background: rgb(14 11 44 / 0.5);
+}
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(580px, 100vw);
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  border-width: 0 0 0 2px;
+  border-radius: 20px 0 0 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.drawer-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--card);
+  border-bottom: 3px solid var(--state);
+}
+.drawer-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.drawer-head h2 {
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+/* What matters now: one highlight and where the work is. */
+.highlight {
+  margin: 16px 20px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--state-soft);
+  overflow-wrap: anywhere;
+}
+.highlight h3 {
+  margin-bottom: 4px;
+  color: var(--state-text);
+}
+.highlight p {
+  margin: 0;
+  white-space: pre-line;
+}
+.highlight p + p {
+  margin-top: 6px;
+}
+.highlight .clamp {
+  -webkit-line-clamp: 4;
+}
+.highlight .options {
+  align-items: center;
+  margin-top: 12px;
+}
+.highlight .dismiss {
+  margin-left: auto;
+  font-size: 13px;
+}
+.read {
+  margin-top: 6px;
+  color: var(--path);
+  font-weight: 700;
+}
+.now .timeline {
+  margin: 18px 12px 16px;
+}
+.now .step:not(.current, .alarm, .at-delivery) .step-fact {
+  display: none;
+}
+.about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px 20px 0;
+  overflow-wrap: anywhere;
+}
+.about p {
+  margin: 0;
+}
+.about:last-child {
+  padding: 0 20px 16px;
+}
+.worker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.worker:hover {
+  border-color: var(--path);
+}
+.worker strong {
+  flex: 1;
+  min-width: 0;
+}
+
+.compose {
+  padding: 0 20px 16px;
+}
+.compose textarea {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  resize: vertical;
+}
+.compose:focus-within textarea,
+.compose textarea:not(:placeholder-shown) {
+  min-height: 84px;
+}
+.compose-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 10px;
+}
+.compose:not(:focus-within):has(textarea:placeholder-shown) .compose-actions {
+  display: none;
+}
+.compose summary {
+  color: var(--ink-2);
+  cursor: pointer;
+  font-weight: 700;
+}
+.compose details[open] {
+  flex-basis: 100%;
+}
+.compose .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.compose p {
+  margin: 10px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* One line per subject: label, gist, and the rest on a click. */
+.fold {
+  border-top: 1px solid var(--line);
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 20px;
+  list-style: none;
+  cursor: pointer;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary:hover {
+  background: var(--well);
+}
+.fold > summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid var(--ink-2);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.fold[open] > summary::after {
+  transform: rotate(45deg);
+}
+.fold-label {
+  flex: none;
+  font-weight: 800;
+}
+.fold-gist {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: right;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.fold-gist.bad {
+  color: var(--coral);
+  font-weight: 700;
+}
+.fold-gist.good {
+  color: var(--leaf);
+}
+.fold-body {
+  padding: 2px 20px 16px;
+  overflow-wrap: anywhere;
+}
+.fold-body > p {
+  margin: 0 0 8px;
+  white-space: pre-line;
+}
+.proof {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.proof li {
+  display: grid;
+  grid-template-columns: 90px 92px minmax(0, 1fr);
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.proof .chip {
+  justify-self: start;
+  align-self: start;
+}
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.checklist li {
+  position: relative;
+  padding: 2px 0 2px 22px;
+}
+.checklist li::before {
+  content: "○";
+  position: absolute;
+  left: 2px;
+  color: var(--ink-2);
+}
+.checklist li.completed {
+  color: var(--ink-2);
+}
+.checklist li.completed::before {
+  content: "✓";
+  color: var(--leaf);
+}
+.checklist li.in_progress {
+  font-weight: 800;
+}
+.checklist li.in_progress::before {
+  content: "▸";
+  color: var(--path);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.fold-body .links {
+  margin-bottom: 10px;
+}
+.run pre {
+  max-height: 280px;
+  overflow: auto;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--well);
+  font:
+    12.5px / 1.5 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

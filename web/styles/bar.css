@@ -1,0 +1,93 @@
+/* Top bar */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 24px;
+  background: var(--card);
+  border-bottom: 2px solid var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+  font-weight: 800;
+}
+.views {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+.views a {
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.views a:hover {
+  background: var(--well);
+  color: var(--ink);
+}
+.views a[aria-current="page"] {
+  background: var(--path);
+  color: var(--on-path);
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+.connection {
+  color: var(--coral);
+  font-weight: 700;
+}
+
+main {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 22px 24px 48px;
+}
+main:focus {
+  outline: none;
+}
+
+.now-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+.order-mode {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+}
+.order-mode button {
+  font: inherit;
+  font-weight: 700;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.order-mode button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--card);
+}

@@ -1,0 +1,93 @@
+/* A small pixel-art world. Each session is a character that walks a timeline of six stations: what it holds
+   says the stage and its face and mark say the state. One font everywhere, rounded shapes, flat "sticker"
+   shadows. */
+
+:root {
+  color-scheme: light dark;
+  --font: Roboto, Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --bg: light-dark(#f0f1fc, #15142a);
+  --card: light-dark(#ffffff, #211f3e);
+  --well: light-dark(#f4f4fd, #2a2850);
+  --ink: light-dark(#221f3f, #eeedff);
+  --ink-2: light-dark(#625f87, #ada9d1);
+  --line: light-dark(#dfdff2, #393664);
+  /* The walked path and the main actions. */
+  --path: light-dark(#6a4ce0, #9f89ff);
+  --on-path: light-dark(#ffffff, #18142f);
+  --sun: #ffc531;
+  --sun-soft: light-dark(#fff2c9, #46391a);
+  --sun-text: light-dark(#785100, #ffd769);
+  --sky: light-dark(#0f78c4, #5ec0ff);
+  --sky-soft: light-dark(#def0ff, #173752);
+  --leaf: light-dark(#13804f, #55d596);
+  --leaf-soft: light-dark(#dbf5e7, #163c2e);
+  --coral: light-dark(#cc3432, #ff8583);
+  --coral-soft: light-dark(#ffe2e1, #482232);
+  --mist: light-dark(#a3a1c0, #77749c);
+  --mist-soft: light-dark(#eeeef8, #2c2a52);
+  /* Around the characters on the dark theme, so dark hair does not melt into the card. */
+  --sprite-rim: light-dark(transparent, rgb(238 237 255 / 0.45));
+}
+
+/* The button at the top overrides the system. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px / 1.45 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--path);
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 3px solid var(--path);
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.muted {
+  color: var(--ink-2);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+h1 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 18px;
+  font-weight: 800;
+}
+h3 {
+  font-size: 15px;
+  font-weight: 800;
+}

@@ -1,0 +1,128 @@
+/* Timeline: six stations, a line colored as far as the work has walked, the character where it is. */
+.timeline {
+  --dot: 30px;
+  --who-h: 0px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.timeline.with-sprite {
+  --who-h: 80px;
+}
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+.step::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--who-h) + var(--dot) / 2 - 3px);
+  left: -50%;
+  width: 100%;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 13px);
+}
+.step:first-child::before {
+  display: none;
+}
+.step.walked::before {
+  background: var(--path);
+}
+.step-sprite {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: var(--who-h);
+}
+.step-sprite .sprite {
+  width: 72px;
+  height: 78px;
+}
+.step-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--dot, 30px);
+  height: var(--dot, 30px);
+  border: 3px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--mist);
+}
+.icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.step.walked .step-dot {
+  border-color: var(--path);
+  color: var(--path);
+}
+.step.reached .step-dot {
+  border-color: var(--path);
+  background: var(--path);
+  color: var(--on-path);
+}
+.step.current .step-dot {
+  border-color: var(--card);
+  background: var(--now, var(--path));
+  color: var(--on-now, var(--on-path));
+  box-shadow: 0 0 0 4px var(--now, var(--path));
+}
+.step.current.at-done .step-dot {
+  background: var(--leaf);
+  color: var(--card);
+  box-shadow: 0 0 0 4px var(--leaf);
+}
+/* A failing test marks the Testes station wherever the work is now. */
+.step.alarm .step-dot::after {
+  content: "✕";
+  position: absolute;
+  top: -9px;
+  right: -11px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--card);
+  font: 800 11px / 14px var(--font);
+}
+.step-name {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.step.ahead .step-name {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.step.current .step-name {
+  font-weight: 800;
+}
+.step-fact {
+  max-width: 100%;
+  min-height: 17px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 17px;
+}
+.step.alarm .step-fact {
+  color: var(--coral);
+  font-weight: 800;
+}
