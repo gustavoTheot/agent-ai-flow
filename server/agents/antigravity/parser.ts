@@ -8,7 +8,13 @@ import type { LineParser } from '../shared/jsonl-reader.ts';
 import { Transcript } from '../shared/transcript.ts';
 
 const EXIT_CODE = /exit(?:ed with)? (?:code|status)[:\s]+(\d+)/i;
-const EDITS = new Set(['write_to_file', 'replace_file_content', 'multi_replace_file_content', 'edit_file']);
+const EDITS = new Set([
+  'write_to_file',
+  'write_file',
+  'replace_file_content',
+  'multi_replace_file_content',
+  'edit_file',
+]);
 /** Which calls a step carries the outcome of. */
 const OUTCOME_OF: Record<string, string> = {
   RUN_COMMAND: 'command',
@@ -81,10 +87,10 @@ export class AntigravityParser extends Transcript implements LineParser {
       this.toolCall(id, at, tool, input);
       if (kind) this.waiting.push({ id, kind });
     };
-    const file = { file_path: args.TargetFile ?? args.AbsolutePath };
+    const file = { file_path: args.TargetFile ?? args.AbsolutePath ?? args.Path };
     if (name === 'run_command') invoke('Bash', { command: args.CommandLine, description: args.toolSummary }, 'command');
     else if (EDITS.has(name)) invoke('Edit', file, 'edit');
-    else if (name === 'view_file') invoke('Read', file);
+    else if (name === 'view_file' || name === 'read_file') invoke('Read', file);
     else if (name === 'grep_search') invoke('Grep', { pattern: args.Query });
     else if (name === 'list_dir' || name === 'find_by_name') invoke('Glob', { pattern: args.Pattern });
     else if (name === 'browser_subagent') invoke('browser:navigate', args);
@@ -97,6 +103,17 @@ export class AntigravityParser extends Transcript implements LineParser {
       invoke('AskUserQuestion', { questions }, 'question');
     } else if (name === 'notify_user' && String(args.BlockedOnUser) === 'true') {
       invoke('AskUserQuestion', { questions: [{ question: args.Message }] }, 'notice');
+    } else if (name === 'ask_custom_permission') {
+      const grant = String(args.Grant ?? 'Ação solicitada');
+      invoke('AskUserQuestion', { questions: [{ question: `Confirmar permissão: ${grant}` }] }, 'question');
+    } else if (name === 'update_steps' && Array.isArray(args.steps)) {
+      const todos = args.steps.map((s: Json) => ({
+        content: String(s.title ?? ''),
+        status: s.status === 'done' ? 'completed' : s.status === 'in_progress' ? 'in_progress' : 'pending',
+      }));
+      invoke('TodoWrite', { todos });
+    } else if (name === 'update_focus') {
+      return;
     } else invoke(name.match(JIRA_TOOL)?.[1] ?? name, args, 'mcp');
   }
 

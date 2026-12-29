@@ -8,6 +8,7 @@ import { merge } from './lib/order.js';
 import { goTo, parseHash } from './lib/route.js';
 import { openSession } from './lib/sessions.js';
 import { themeToggle } from './lib/theme.js';
+import { createMini } from './mini/mini.js';
 import { openPicker } from './picker/picker.js';
 import { enableReorder, isDragging } from './reorder/reorder.js';
 import { slide } from './reorder/slide.js';
@@ -31,6 +32,17 @@ let pending = null;
 let project = localStorage.getItem('torre:project') ?? '';
 let period = Number(localStorage.getItem('torre:period') ?? 7);
 const notifier = createNotifier((id) => goTo('s', id));
+const miniButton = byId('mini');
+const mini = createMini({
+  openSession: (id) => goTo('s', id),
+  onToggle(open) {
+    miniButton.setAttribute('aria-pressed', String(open));
+    miniButton.textContent = open ? 'Fechar mini painel' : 'Mini painel';
+  },
+});
+
+/** The mini panel follows the project filter, like the views. */
+const feedMini = () => state && mini.update(state.sessions.filter((s) => !project || s.projectId === project));
 
 /**
  * @param {string} id
@@ -202,6 +214,7 @@ function receive(snapshot) {
   state = snapshot;
   remember(snapshot);
   notifier.announce(snapshot.sessions, snapshot.loading.total > 0);
+  feedMini();
   render();
   const { detail } = parseHash(location.hash);
   if (detail && !(/** @type {HTMLDialogElement} */ (byId('drawer')).open)) showDetail();
@@ -231,8 +244,12 @@ window.addEventListener('hashchange', () => {
 projectSelect.addEventListener('change', () => {
   project = projectSelect.value;
   localStorage.setItem('torre:project', project);
+  feedMini();
   render();
 });
+miniButton.addEventListener('pointerenter', () => mini.prepare());
+miniButton.addEventListener('focus', () => mini.prepare());
+miniButton.addEventListener('click', () => mini.toggle());
 byId('choose').addEventListener('click', openPicker);
 themeToggle(byId('theme'));
 enableReorder(view, { onOrder: () => arrange(shownCards()), done: render });

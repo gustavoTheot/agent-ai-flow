@@ -1,0 +1,398 @@
+/* The mini panel, drawn in its own small always-on-top window. Loaded only there. */
+html,
+body {
+  height: 100%;
+}
+body {
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.mini {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-top: 4px solid var(--mist);
+}
+.mini.alert {
+  border-top-color: var(--sun);
+}
+.mini.busy {
+  border-top-color: var(--sky);
+}
+.mini.ring {
+  box-shadow: inset 0 0 0 2px var(--sun);
+}
+
+.mini-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1.5px solid var(--sun);
+  background: var(--sun-soft);
+  color: var(--sun-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.mini-alert:hover {
+  filter: brightness(1.04);
+}
+.mini-alert-text {
+  flex: 1;
+  min-width: 0;
+}
+.mini-alert-go {
+  flex: none;
+  opacity: 0.9;
+}
+
+.mini-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  background: var(--card);
+  border-bottom: 1.5px solid var(--line);
+  user-select: none;
+}
+.mini-head.draggable {
+  cursor: grab;
+}
+.mini-head.draggable:active {
+  cursor: grabbing;
+}
+.mini-head > .sprite {
+  flex: none;
+  width: 22px;
+  height: 20px;
+}
+.mini-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.mini-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12px;
+}
+.mini-count.zero {
+  opacity: 0.4;
+}
+.mini-count.asking {
+  background: var(--sun-soft);
+  color: var(--sun-text);
+}
+.mini-count.working {
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+.mini-count.unseen {
+  background: var(--leaf-soft);
+  color: var(--leaf);
+}
+.mini-open {
+  font: inherit;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 4px 11px;
+  border: 2px solid var(--path);
+  border-radius: 10px;
+  background: var(--path);
+  color: var(--on-path);
+  cursor: pointer;
+}
+.mini-open:hover {
+  filter: brightness(1.08);
+}
+.mini-close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  background: var(--well);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.mini-close:hover {
+  border-color: var(--coral);
+  color: var(--coral);
+}
+.mini-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mini-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 10px;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.mini-list::-webkit-scrollbar {
+  width: 6px;
+}
+.mini-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.mini-list::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+}
+.mini-list::-webkit-scrollbar-thumb:hover {
+  background: var(--mist);
+}
+
+.mini-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 10px 9px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color 0.12s ease,
+    background 0.12s ease;
+}
+.mini-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--mist);
+}
+.mini-card.needs_you {
+  border-color: var(--sun);
+}
+.mini-card.needs_you::before {
+  background: var(--sun);
+}
+.mini-card.error {
+  border-color: var(--coral);
+}
+.mini-card.error::before {
+  background: var(--coral);
+}
+.mini-card.working::before {
+  background: var(--sky);
+}
+.mini-card.unseen::before {
+  background: var(--leaf);
+}
+.mini-card:hover {
+  border-color: var(--path);
+  background: var(--well);
+}
+
+.mini-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.mini-card-top .sprite {
+  flex: none;
+  width: 28px;
+  height: 25px;
+}
+.mini-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.mini-name {
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mini-meta {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mini-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mini-status.needs_you {
+  background: var(--sun-soft);
+  color: var(--sun-text);
+}
+.mini-status.error {
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.mini-status.working {
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+.mini-status.unseen {
+  background: var(--leaf-soft);
+  color: var(--leaf);
+}
+.mini-status.idle {
+  background: var(--mist-soft);
+  color: var(--ink-2);
+}
+
+.mini-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: mini-blink 1.4s ease-in-out infinite;
+}
+@keyframes mini-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.mini-card-mid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mini-progress {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  flex: 1;
+  max-width: 120px;
+}
+.mini-seg {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line);
+}
+.mini-seg.done {
+  background: var(--path);
+  opacity: 0.55;
+}
+.mini-seg.current {
+  background: var(--path);
+}
+.mini-stage {
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+.mini-chip {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.mini-chip.pass {
+  background: var(--leaf-soft);
+  color: var(--leaf);
+}
+.mini-chip.fail {
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.mini-chip.run {
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+
+.mini-detail {
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--well);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.mini-card:hover .mini-detail {
+  background: var(--card);
+}
+
+.mini-cta {
+  color: var(--sun-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+.mini-step {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-empty,
+.mini-more {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.mini-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+.mini-more {
+  background: var(--card);
+  border-top: 2px solid var(--line);
+  padding: 6px 12px;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-pulse {
+    animation: none;
+  }
+}

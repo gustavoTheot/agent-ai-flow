@@ -133,7 +133,11 @@ function adapter(edition: Edition): Agent {
         const last = parseLine((await linesAt(ref.source, 'end')).at(-1) ?? '');
         // A reply that calls no tool is the end of a turn.
         const over = last.type === 'PLANNER_RESPONSE' && !last.tool_calls?.length;
-        if (!over) live.set(ref.id, { running: true, status: 'busy', statusAt: ref.lastActivityAt });
+        if (over) continue;
+        const waiting =
+          /WAIT|PENDING_APPROVAL|NEEDS_CONFIRM/i.test(String(last.status ?? '')) ||
+          (last.type === 'ASK_QUESTION' && last.status !== 'DONE' && last.status !== 'ERROR');
+        live.set(ref.id, { running: true, status: waiting ? 'waiting' : 'busy', statusAt: ref.lastActivityAt });
       }
       return live;
     },

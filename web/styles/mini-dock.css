@@ -1,0 +1,39 @@
+/* The video of the mini panel, kept on the page for browsers that float a video (Safari, Firefox). */
+.mini-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  display: grid;
+  gap: 8px;
+  width: 380px;
+  padding: 10px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 4px 0 var(--line);
+}
+.mini-dock video {
+  width: 360px;
+  height: 280px;
+  border-radius: 8px;
+  background: var(--well);
+}
+.mini-dock p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.mini-dock .button {
+  justify-self: end;
+}
+/* Floating already, or waiting for the click: the video has to stay in the page, but out of sight. */
+.mini-dock.floating {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

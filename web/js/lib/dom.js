@@ -11,13 +11,14 @@
  *   oninput?: (event: Event & { target: E }) => unknown,
  *   ontoggle?: (event: Event & { target: E }) => unknown,
  *   onkeydown?: (event: KeyboardEvent) => unknown,
+ *   onmousedown?: (event: MouseEvent) => unknown,
  * }} Props
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 /** Attributes that must be set on the object to take effect on a live element. */
 const PROPERTIES = new Set(['checked', 'disabled', 'value', 'open']);
-const HANDLERS = /** @type {const} */ (['onclick', 'onchange', 'oninput', 'ontoggle', 'onkeydown']);
+const HANDLERS = /** @type {const} */ (['onclick', 'onchange', 'oninput', 'ontoggle', 'onkeydown', 'onmousedown']);
 
 /**
  * @param {Child[]} children

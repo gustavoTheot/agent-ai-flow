@@ -11,6 +11,7 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server/main.ts",
     "dev": "node --watch server/main.ts",
+    "mini": "node --disable-warning=ExperimentalWarning scripts/mini.ts",
     "test": "node --test \"test/*.test.ts\"",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.web.json",
     "lint": "biome check",
