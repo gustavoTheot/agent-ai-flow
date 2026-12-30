@@ -51,7 +51,7 @@ export class AntigravityParser extends Transcript implements LineParser {
   private readonly prefix: string;
   private count = 0;
   /** Calls whose outcome comes in a later step; the log gives no id to match them by. */
-  private waiting: { id: string; kind: string }[] = [];
+  private waiting: { ids: string[]; kind: string }[] = [];
 
   constructor(options: { file: string; subagent: boolean }) {
     super(options);
@@ -82,20 +82,51 @@ export class AntigravityParser extends Transcript implements LineParser {
   private tool(call: Json, at: number): void {
     const name = String(call.name ?? '');
     const args = argumentsOf(call);
-    const invoke = (tool: string, input: Json, kind?: string) => {
+    const invoke = (
+      tool: string,
+      input: Json,
+      kind?: string,
+      confirm?: { text: string; status: 'permission' | 'plan' },
+    ) => {
       const id = this.id();
       this.toolCall(id, at, tool, input);
-      if (kind) this.waiting.push({ id, kind });
+      const ids = [id];
+      if (confirm) {
+        const confirmId = this.id();
+        this.toolCall(confirmId, at, 'AskUserQuestion', {
+          questions: [{ question: confirm.text }],
+          status: confirm.status,
+        });
+        ids.push(confirmId);
+      }
+      if (kind) this.waiting.push({ ids, kind });
     };
     const file = { file_path: args.TargetFile ?? args.AbsolutePath ?? args.Path };
-    if (name === 'run_command') invoke('Bash', { command: args.CommandLine, description: args.toolSummary }, 'command');
-    else if (EDITS.has(name)) invoke('Edit', file, 'edit');
-    else if (name === 'view_file' || name === 'read_file') invoke('Read', file);
-    else if (name === 'grep_search') invoke('Grep', { pattern: args.Query });
-    else if (name === 'list_dir' || name === 'find_by_name') invoke('Glob', { pattern: args.Pattern });
-    else if (name === 'browser_subagent') invoke('browser:navigate', args);
-    else if (name === 'invoke_subagent') invoke('Agent', { description: args.TaskName ?? args.Task ?? args.Prompt });
-    else if (name === 'ask_question') {
+    if (name === 'run_command') {
+      const needsConfirm = String(args.BypassSandbox) === 'true';
+      const label = String(args.toolSummary ?? args.CommandLine ?? 'executar comando');
+      invoke(
+        'Bash',
+        { command: args.CommandLine, description: args.toolSummary },
+        'command',
+        needsConfirm ? { text: `Confirmar comando: ${label}`, status: 'permission' } : undefined,
+      );
+    } else if (EDITS.has(name)) {
+      const meta = args.ArtifactMetadata as Json | undefined;
+      const needsFeedback = meta && String(meta.RequestFeedback) === 'true';
+      invoke(
+        'Edit',
+        file,
+        'edit',
+        needsFeedback ? { text: 'Plano aguardando sua aprovação', status: 'plan' } : undefined,
+      );
+    } else if (name === 'view_file' || name === 'read_file') invoke('Read', file, 'generic');
+    else if (name === 'grep_search') invoke('Grep', { pattern: args.Query }, 'generic');
+    else if (name === 'list_dir' || name === 'find_by_name') invoke('Glob', { pattern: args.Pattern }, 'generic');
+    else if (name === 'browser_subagent') invoke('browser:navigate', args, 'generic');
+    else if (name === 'invoke_subagent') {
+      invoke('Agent', { description: args.TaskName ?? args.Task ?? args.Prompt }, 'generic');
+    } else if (name === 'ask_question') {
       const questions = (Array.isArray(args.questions) ? args.questions : [args]).map((q: Json) => ({
         question: q.question ?? '',
         options: (q.options ?? []).map((o: unknown) => ({ label: typeof o === 'string' ? o : (o as Json).label })),
@@ -105,33 +136,40 @@ export class AntigravityParser extends Transcript implements LineParser {
       invoke('AskUserQuestion', { questions: [{ question: args.Message }] }, 'notice');
     } else if (name === 'ask_custom_permission') {
       const grant = String(args.Grant ?? 'Ação solicitada');
-      invoke('AskUserQuestion', { questions: [{ question: `Confirmar permissão: ${grant}` }] }, 'question');
+      invoke(
+        'AskUserQuestion',
+        { questions: [{ question: `Confirmar permissão: ${grant}` }], status: 'permission' },
+        'question',
+      );
     } else if (name === 'update_steps' && Array.isArray(args.steps)) {
       const todos = args.steps.map((s: Json) => ({
         content: String(s.title ?? ''),
         status: s.status === 'done' ? 'completed' : s.status === 'in_progress' ? 'in_progress' : 'pending',
       }));
-      invoke('TodoWrite', { todos });
+      invoke('TodoWrite', { todos }, 'noop');
     } else if (name === 'update_focus') {
-      return;
+      this.waiting.push({ ids: [], kind: 'noop' });
     } else invoke(name.match(JIRA_TOOL)?.[1] ?? name, args, 'mcp');
   }
 
   private outcome(step: Json, at: number, output: string): void {
-    if (step.status !== 'DONE' && step.status !== 'ERROR') return;
+    if (step.status !== 'DONE' && step.status !== 'ERROR' && step.status !== 'RUNNING') return;
+    const isGeneric = step.type === 'GENERIC';
     const kind = OUTCOME_OF[step.type];
-    const index = this.waiting.findIndex((w) => w.kind === kind);
+    const index = isGeneric ? (this.waiting.length ? 0 : -1) : this.waiting.findIndex((w) => w.kind === kind);
     if (index < 0) return;
-    const [{ id }] = this.waiting.splice(index, 1);
-    const code = output.match(EXIT_CODE)?.[1];
+    const [{ ids }] = this.waiting.splice(index, 1);
+    const code = typeof step.exit_code === 'number' ? String(step.exit_code) : output.match(EXIT_CODE)?.[1];
     const failed = step.status === 'ERROR' ? true : code !== undefined ? code !== '0' : null;
-    this.toolResult(id, at, output, failed);
+    for (const id of ids) this.toolResult(id, at, output, failed);
   }
 
   /** Once the conversation goes on, what was being asked has been answered. */
   private answered(at: number): void {
-    for (const { id, kind } of this.waiting) {
-      if (kind === 'question' || kind === 'notice') this.toolResult(id, at, '', null);
+    for (const { ids, kind } of this.waiting) {
+      if (kind === 'question' || kind === 'notice' || kind === 'command' || kind === 'edit') {
+        for (const id of ids) this.toolResult(id, at, '', null);
+      }
     }
   }
 

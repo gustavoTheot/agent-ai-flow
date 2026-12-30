@@ -212,6 +212,26 @@ test('Antigravity: the outcome of a command comes in a later step', () => {
   assert.deepEqual([question.answered, question.options], [false, ['Sim']]);
 });
 
+test('Antigravity: a BypassSandbox command stays awaiting manual confirmation until its GENERIC result arrives', () => {
+  const parser = feed(new AntigravityParser({ file: '/x/brain/c/.system_generated/logs/t.jsonl', subagent: false }), [
+    step('USER_INPUT', { source: 'USER_EXPLICIT', content: '<USER_REQUEST>\nrode os testes\n</USER_REQUEST>' }),
+    step('PLANNER_RESPONSE', {
+      tool_calls: [
+        { name: 'update_focus', args: { focus: '"Rodando"' } },
+        { name: 'run_command', args: { BypassSandbox: 'true', CommandLine: '"npm test"', toolSummary: '"Run tests"' } },
+      ],
+    }),
+    step('GENERIC', { content: 'OK' }),
+  ]);
+  const pending = parser.events.find((e) => e.type === 'question');
+  assert.equal(pending?.status, 'permission');
+  assert.equal(pending?.answered, false);
+  assert.match(pending?.text ?? '', /Run tests/);
+
+  feed(parser, [step('GENERIC', { exit_code: 0, content: 'Command exited with code 0.' })]);
+  assert.equal(pending?.answered, true);
+});
+
 test('Antigravity: the app and the terminal program are both read, each with its own button', async () => {
   await mkdir(path.join(project, '.git'), { recursive: true });
   for (const [edition, log] of [

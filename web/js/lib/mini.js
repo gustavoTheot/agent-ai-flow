@@ -42,7 +42,7 @@ const STATUS_SHORT = {
 
 /** @type {Record<Attention['kind'], string>} */
 const CONFIRM_LABEL = {
-  permission: 'Confirmar ação',
+  permission: 'Confirmação manual',
   plan: 'Aprovar plano',
   question: 'Responder',
   decision: 'Decisão sua',
@@ -74,6 +74,7 @@ const CONFIRM_LABEL = {
  * @property {{ asking: number, working: number, unseen: number, total: number }} counts
  * @property {'alert' | 'busy' | 'calm'} tone
  * @property {MiniRow[]} rows
+ * @property {boolean} manual whether the person's own priority order is active
  * @property {string[]} alertKeys unique keys of sessions currently waiting for confirmation
  * @property {number} hidden sessions that matter but did not fit
  * @property {string} signature
@@ -122,14 +123,27 @@ function detailOf(s) {
  * @param {SessionView[]} sessions
  * @param {number} now
  * @param {number} [limit]
+ * @param {{ manual?: boolean, order?: string[] }} [ordering]
  * @returns {MiniDigest}
  */
-export function digestMini(sessions, now, limit = MINI_ROWS) {
+export function digestMini(sessions, now, limit = MINI_ROWS, ordering = {}) {
   const recent = (/** @type {SessionView} */ s) => now - (s.attention?.at ?? s.lastActivityAt) < STALE_ATTENTION;
   const asking = sessions.filter((s) => needs(s) && recent(s));
   const working = sessions.filter((s) => s.state === 'working');
   const unseen = sessions.filter((s) => s.state === 'unseen' && recent(s));
-  const relevant = [...asking, ...working, ...unseen].sort(byUrgency);
+  const pool = [...asking, ...working, ...unseen];
+  const manual = ordering.manual === true;
+  const order = ordering.order ?? [];
+  /** @type {SessionView[]} */
+  let relevant;
+  if (manual && order.length) {
+    const byId = new Map(pool.map((s) => [s.id, s]));
+    const placed = order.flatMap((id) => byId.get(id) ?? []);
+    const placedSet = new Set(placed);
+    relevant = [...placed, ...pool.filter((s) => !placedSet.has(s)).sort(byUrgency)];
+  } else {
+    relevant = pool.sort(byUrgency);
+  }
 
   const rows = relevant.slice(0, limit).map((s) => {
     const stage = currentStage(s.work);
@@ -159,5 +173,5 @@ export function digestMini(sessions, now, limit = MINI_ROWS) {
   const tone = counts.asking ? 'alert' : counts.working ? 'busy' : 'calm';
   const hidden = relevant.length - rows.length;
   const alertKeys = asking.map((s) => `${s.id}:${s.attention?.at ?? s.lastActivityAt}`);
-  return { counts, tone, rows, alertKeys, hidden, signature: JSON.stringify([counts, rows, hidden]) };
+  return { counts, tone, rows, manual, alertKeys, hidden, signature: JSON.stringify([counts, rows, manual, hidden]) };
 }

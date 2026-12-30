@@ -82,7 +82,7 @@ function attentionOf(ref: SessionRef, events: Ev[], promptAt: number, live: Live
   const since = events.filter((e) => e.at >= promptAt);
   const open = since.findLast((e) => e.type === 'question' && !e.answered);
   if (open) {
-    const kind = open.status === 'plan' ? 'plan' : 'question';
+    const kind = open.status === 'plan' ? 'plan' : open.status === 'permission' ? 'permission' : 'question';
     return { kind, text: open.text, options: open.options ?? [], at: open.at };
   }
   if (live?.status === 'waiting') {

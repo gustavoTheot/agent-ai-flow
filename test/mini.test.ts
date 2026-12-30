@@ -46,3 +46,17 @@ test('every browser gets a way to float the panel, the best it offers first', ()
   assert.equal(caps(false, false, true), 'video-manual');
   assert.equal(caps(false, false, false), 'popup');
 });
+
+test('in manual order the mini panel keeps the person priority first, then new sessions by urgency', () => {
+  const sessions = [
+    sessionView('asks', 'needs_you', { attention: { kind: 'question', text: 'Qual?', options: [], at: NOW } }),
+    sessionView('busy', 'working', { activity: 'Editando' }),
+    sessionView('seen', 'unseen', { lastActivityAt: NOW, lastReply: 'Pronto' }),
+  ];
+  const digest = digestMini(sessions, NOW, 5, { manual: true, order: ['seen', 'busy'] });
+  assert.equal(digest.manual, true);
+  assert.deepEqual(
+    digest.rows.map((r) => r.id),
+    ['seen', 'busy', 'asks'],
+  );
+});

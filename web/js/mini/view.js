@@ -11,6 +11,8 @@ import { STAGES } from '../lib/work.js';
  * @typedef {object} MiniActions
  * @property {(id: string) => void} openSession
  * @property {() => void} openTorre
+ * @property {(ids: string[]) => void} [reorder]
+ * @property {(manual: boolean) => void} [setManual]
  * @property {() => void} [close]
  * @property {() => void} [drag]
  */
@@ -50,9 +52,25 @@ const testBadge = (tests) => {
 /**
  * @param {MiniRow} row
  * @param {MiniActions} actions
+ * @param {number} index
+ * @param {MiniRow[]} all
  */
-const rowView = (row, actions) =>
-  h(
+const rowView = (row, actions, index, all) => {
+  const canMove = Boolean(actions.reorder) && all.length > 1;
+  /** @param {KeyboardEvent} e */
+  const onHandleKey = (e) => {
+    if (!actions.reorder || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    const step = e.key === 'ArrowUp' ? -1 : 1;
+    const next = index + step;
+    if (next < 0 || next >= all.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const ids = all.map((r) => r.id);
+    ids.splice(index, 1);
+    ids.splice(next, 0, row.id);
+    actions.reorder(ids);
+  };
+  return h(
     'li',
     { 'data-key': row.id },
     h(
@@ -66,6 +84,20 @@ const rowView = (row, actions) =>
       h(
         'div',
         { class: 'mini-card-top' },
+        canMove &&
+          h(
+            'span',
+            {
+              class: 'mini-handle',
+              role: 'button',
+              tabindex: '0',
+              'aria-label': `Mover ${row.title}`,
+              title: 'Arraste para mudar a prioridade (ou use ↑/↓)',
+              onclick: (e) => e.stopPropagation(),
+              onkeydown: onHandleKey,
+            },
+            '⋮⋮',
+          ),
         sprite(row.id, { state: row.state, stage: row.stage, head: true }),
         h(
           'div',
@@ -99,6 +131,7 @@ const rowView = (row, actions) =>
       row.step && h('p', { class: 'mini-step' }, `Passo: ${row.step}`),
     ),
   );
+};
 
 /**
  * @param {MiniDigest} digest
@@ -164,11 +197,23 @@ export function miniView(digest, actions) {
         ),
         h('span', { class: 'mini-alert-go' }, 'Confirmar →'),
       ),
+    digest.manual &&
+      actions.setManual &&
+      h(
+        'div',
+        { class: 'mini-order-bar', 'data-key': 'order-bar' },
+        h('span', null, 'Minha ordem'),
+        h(
+          'button',
+          { type: 'button', class: 'mini-order-reset', onclick: () => actions.setManual?.(false) },
+          'Por urgência',
+        ),
+      ),
     rows.length
       ? h(
           'ol',
           { class: 'mini-list', 'data-key': 'list' },
-          rows.map((row) => rowView(row, actions)),
+          rows.map((row, i) => rowView(row, actions, i, rows)),
         )
       : h(
           'p',

@@ -7,6 +7,7 @@
  */
 import { patch } from '../lib/dom.js';
 import { digestMini } from '../lib/mini.js';
+import { enableMiniDrag } from './drag.js';
 import { miniView } from './view.js';
 
 /** @import { SessionView } from '../../../server/types.ts' */
@@ -22,9 +23,14 @@ export function createWindowPanel({ openWindow, actions, onClosed }) {
   let win = null;
   /** @type {HTMLElement | null} */
   let root = null;
+  /** @type {(() => void) | null} */
+  let stopDrag = null;
+  let dragging = false;
   let signature = '';
   /** @type {SessionView[]} */
   let sessions = [];
+  /** @type {{ manual?: boolean, order?: string[] }} */
+  let ordering = {};
 
   function syncTheme() {
     if (!win) return;
@@ -36,8 +42,8 @@ export function createWindowPanel({ openWindow, actions, onClosed }) {
 
   /** @param {boolean} [force] */
   function draw(force = false) {
-    if (!root) return;
-    const digest = digestMini(sessions, Date.now());
+    if (!root || dragging) return;
+    const digest = digestMini(sessions, Date.now(), undefined, ordering);
     if (!force && digest.signature === signature) return;
     signature = digest.signature;
     root.className = `mini ${digest.tone}`;
@@ -60,9 +66,21 @@ export function createWindowPanel({ openWindow, actions, onClosed }) {
     }
     root = doc.createElement('main');
     doc.body.append(root);
+    if (actions.reorder) {
+      stopDrag = enableMiniDrag(root, {
+        onReorder: (ids) => actions.reorder?.(ids),
+        onDragChange(active) {
+          dragging = active;
+          if (!active) draw();
+        },
+      });
+    }
   }
 
   function closed() {
+    stopDrag?.();
+    stopDrag = null;
+    dragging = false;
     win = null;
     root = null;
     signature = '';
@@ -86,9 +104,13 @@ export function createWindowPanel({ openWindow, actions, onClosed }) {
     },
     close: () => win?.close(),
     isOpen: () => win !== null,
-    /** @param {SessionView[]} next */
-    render(next) {
+    /**
+     * @param {SessionView[]} next
+     * @param {{ manual?: boolean, order?: string[] }} [nextOrder]
+     */
+    render(next, nextOrder) {
       sessions = next;
+      if (nextOrder) ordering = nextOrder;
       draw();
     },
   };

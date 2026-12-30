@@ -35,14 +35,21 @@ const notifier = createNotifier((id) => goTo('s', id));
 const miniButton = byId('mini');
 const mini = createMini({
   openSession: (id) => goTo('s', id),
+  onReorder: (ids) => arrange(ids),
+  onSetManual: (manual) => context.setManual(manual),
   onToggle(open) {
     miniButton.setAttribute('aria-pressed', String(open));
     miniButton.textContent = open ? 'Fechar mini painel' : 'Mini painel';
   },
 });
 
-/** The mini panel follows the project filter, like the views. */
-const feedMini = () => state && mini.update(state.sessions.filter((s) => !project || s.projectId === project));
+/** The mini panel follows the project filter and ordering, like the views. */
+const feedMini = () =>
+  state &&
+  mini.update(
+    state.sessions.filter((s) => !project || s.projectId === project),
+    ordering(),
+  );
 
 /**
  * @param {string} id
@@ -66,10 +73,12 @@ const ordering = () => pending ?? { order: state?.order ?? [], manual: state?.ma
 async function save(order, manual, message) {
   const next = { order, manual };
   pending = next;
+  feedMini();
   render();
   const saved = await act(() => api('/api/order', { method: 'PUT', body: next }), message);
   if (saved && state) Object.assign(state, next);
   if (pending === next) pending = null;
+  feedMini();
   render();
 }
 

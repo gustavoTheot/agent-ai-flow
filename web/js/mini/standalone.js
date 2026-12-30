@@ -1,6 +1,8 @@
 /* Standalone entry point for the native floating mini window (/mini.html). */
 import { byId, patch } from '../lib/dom.js';
 import { digestMini } from '../lib/mini.js';
+import { merge } from '../lib/order.js';
+import { enableMiniDrag } from './drag.js';
 import { miniView } from './view.js';
 
 /** @import { Snapshot } from '../../../server/types.ts' */
@@ -14,13 +16,43 @@ const nativeBridge = () =>
     ?.messageHandlers?.torre;
 
 const root = byId('root');
+const token = /** @type {HTMLMetaElement | null} */ (document.querySelector('meta[name="torre-token"]'))?.content ?? '';
+
 let signature = '';
+let dragging = false;
 /** @type {Snapshot | null} */
 let lastSnapshot = null;
+/** Optimistic ordering while PUT /api/order is in flight. @type {{ order: string[], manual: boolean } | null} */
+let pendingOrder = null;
 /** @type {Set<string> | null} */
 let knownAlerts = null;
 /** @type {ReturnType<typeof setTimeout> | undefined} */
 let ringTimer;
+
+const currentOrdering = () =>
+  pendingOrder ?? { order: lastSnapshot?.order ?? [], manual: lastSnapshot?.manual ?? false };
+
+/**
+ * @param {string[]} order
+ * @param {boolean} manual
+ */
+async function saveOrder(order, manual) {
+  const next = { order, manual };
+  pendingOrder = next;
+  render(true);
+  try {
+    const res = await fetch('/api/order', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json', 'x-torre-token': token },
+      body: JSON.stringify(next),
+    });
+    if (res.ok && lastSnapshot) Object.assign(lastSnapshot, next);
+  } catch {
+    /* next SSE update restores server state */
+  }
+  if (pendingOrder === next) pendingOrder = null;
+  render();
+}
 
 /** @param {string} url */
 function openExternal(url) {
@@ -36,6 +68,12 @@ const actions = {
   },
   openTorre() {
     openExternal(`${location.origin}/#agora`);
+  },
+  reorder(shown) {
+    void saveOrder(merge(currentOrdering().order, shown), true);
+  },
+  setManual(manual) {
+    void saveOrder(currentOrdering().order, manual);
   },
   close() {
     const bridge = nativeBridge();
@@ -61,8 +99,8 @@ function notifyIfNew(alertKeys) {
 
 /** @param {boolean} [force] */
 function render(force = false) {
-  if (!lastSnapshot) return;
-  const digest = digestMini(lastSnapshot.sessions, Date.now());
+  if (!lastSnapshot || dragging) return;
+  const digest = digestMini(lastSnapshot.sessions, Date.now(), undefined, currentOrdering());
   notifyIfNew(digest.alertKeys);
   if (!force && digest.signature === signature) return;
   signature = digest.signature;
@@ -70,6 +108,14 @@ function render(force = false) {
   root.className = `mini ${digest.tone}${ringing ? ' ring' : ''}`;
   patch(root, miniView(digest, actions));
 }
+
+enableMiniDrag(root, {
+  onReorder: (ids) => actions.reorder?.(ids),
+  onDragChange(active) {
+    dragging = active;
+    if (!active) render();
+  },
+});
 
 function connect() {
   const events = new EventSource('/api/events');

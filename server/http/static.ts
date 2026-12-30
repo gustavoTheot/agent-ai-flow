@@ -22,7 +22,7 @@ export async function serveStatic(res: ServerResponse, pathname: string, token: 
   let content = await readFile(file, 'utf8').catch(() => {
     throw notFound();
   });
-  if (relative === 'index.html') content = content.replace('__TORRE_TOKEN__', token);
+  if (relative === 'index.html' || relative === 'mini.html') content = content.replace('__TORRE_TOKEN__', token);
   res.writeHead(200, { ...SECURITY_HEADERS, 'content-type': type });
   res.end(content);
 }

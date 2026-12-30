@@ -31,9 +31,14 @@ function detectMode() {
 const openPopup = async () => window.open('', 'torre-mini', `popup,width=${SIZE.width},height=${SIZE.height}`) ?? null;
 
 /**
- * @param {{ openSession: (id: string) => void, onToggle?: (open: boolean) => void }} options
+ * @param {{
+ *   openSession: (id: string) => void,
+ *   onReorder?: (ids: string[]) => void,
+ *   onSetManual?: (manual: boolean) => void,
+ *   onToggle?: (open: boolean) => void,
+ * }} options
  */
-export function createMini({ openSession, onToggle }) {
+export function createMini({ openSession, onReorder, onSetManual, onToggle }) {
   const mode = detectMode();
   const onClosed = () => onToggle?.(false);
   const actions = {
@@ -43,6 +48,8 @@ export function createMini({ openSession, onToggle }) {
       openSession(id);
     },
     openTorre: () => window.focus(),
+    reorder: onReorder,
+    setManual: onSetManual,
   };
   const panel =
     mode === 'video' || mode === 'video-manual'
@@ -69,7 +76,10 @@ export function createMini({ openSession, onToggle }) {
     /** Warms up what the click will need, on hover or focus of the button. */
     prepare: () => panel.prepare(),
     toggle: () => (panel.isOpen() ? panel.close() : open()),
-    /** @param {SessionView[]} sessions */
-    update: (sessions) => panel.render(sessions),
+    /**
+     * @param {SessionView[]} sessions
+     * @param {{ manual?: boolean, order?: string[] }} [ordering]
+     */
+    update: (sessions, ordering) => panel.render(sessions, ordering),
   };
 }

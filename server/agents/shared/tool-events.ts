@@ -159,7 +159,8 @@ export function toolEvents(name: string, input: Json): ToolEventSpec[] {
     const options: string[] = Array.isArray(first.options)
       ? first.options.map((o: Json) => String(typeof o === 'string' ? o : (o.label ?? ''))).filter(Boolean)
       : [];
-    return [{ type: 'question', text: question, extra: { options, answered: false } }];
+    const status = typeof input.status === 'string' ? input.status : undefined;
+    return [{ type: 'question', text: question, extra: { options, answered: false, ...(status && { status }) } }];
   }
 
   if (name === 'Skill') return skillEvents(input);

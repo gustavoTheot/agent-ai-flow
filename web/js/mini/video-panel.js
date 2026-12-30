@@ -46,6 +46,8 @@ export function createVideoPanel({ manual, onClosed }) {
   let palette = null;
   /** @type {SessionView[]} */
   let sessions = [];
+  /** @type {{ manual?: boolean, order?: string[] }} */
+  let ordering = {};
 
   const refreshTheme = () => {
     palette = null;
@@ -88,7 +90,7 @@ export function createVideoPanel({ manual, onClosed }) {
   /** @param {boolean} [force] */
   function draw(force = false) {
     if (phase === 'off' || !parts) return;
-    const digest = digestMini(sessions, Date.now(), VIDEO_ROWS);
+    const digest = digestMini(sessions, Date.now(), VIDEO_ROWS, ordering);
     if (!force && digest.signature === signature) return;
     signature = digest.signature;
     palette ??= readPalette();
@@ -148,9 +150,13 @@ export function createVideoPanel({ manual, onClosed }) {
     open,
     close,
     isOpen: () => phase === 'open',
-    /** @param {SessionView[]} next */
-    render(next) {
+    /**
+     * @param {SessionView[]} next
+     * @param {{ manual?: boolean, order?: string[] }} [nextOrder]
+     */
+    render(next, nextOrder) {
       sessions = next;
+      if (nextOrder) ordering = nextOrder;
       draw();
     },
   };
